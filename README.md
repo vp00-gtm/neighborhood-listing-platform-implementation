@@ -34,5 +34,7 @@ The API requires a PostgreSQL instance and `DATABASE_URL`. The client defaults t
 ## API
 
 - `GET /health` — database connectivity status
-- `GET /api/properties` — listings; optional `minPrice` and `propertyType` (`single-family`, `condo`, `townhouse`, or `all`) filters
+- `GET /api/properties` — listings with featured-first ordering and assigned agent contact details; optional `minPrice` and `propertyType` (`single-family`, `condo`, `townhouse`, or `all`) filters
 - `GET /api/sponsors` — featured sponsor
+
+Property cards show featured placement and include a direct email link to the assigned listing agent for tour requests. The sample sponsor banner appears directly below the search filters.
