@@ -76,3 +76,31 @@ The isolated production test stack and its test database volume were removed aft
 3. Configure HTTPS at the public ingress and add HSTS there once HTTPS is confirmed.
 4. If the existing default credential was ever used outside disposable local development, rotate it. Decide separately whether coordinated Git-history cleanup is necessary; it has not been done.
 5. If running more than one API instance, configure a shared rate-limit store.
+
+## Chaos & Resilience Drill Log
+
+`EVIDENCE.md` was not present. This section is in the existing audit document to avoid creating a duplicate evidence file.
+
+### Results recorded so far
+
+- **Database disconnect:** Not run. Code inspection shows the health, property, and sponsor routes catch PostgreSQL query errors and return an error response instead of terminating the server. No database records were changed during this work.
+- **API error and retry:** Implemented a visible loading state, accessible error message, HTTP/JSON response checks, network-error handling, and a retry button. The frontend build passed; an outage and retry were not simulated.
+- **Broken property image:** Implemented a 16:9 inline SVG fallback. The frontend build passed; the browser `onError` path was not triggered during this work.
+- **BullMQ retries:** Not applicable. This repository has no BullMQ package, worker, queue, Redis service, or ingestion directory. No retry configuration or jobs were added. Therefore the three-total-attempt behavior was not tested.
+- **RESO/manual sync:** Not applicable. No RESO integration, manual sync endpoint, or admin authentication exists. No external request was made and no URL was changed.
+- **Keyboard navigation:** Focus styles and native labeled controls/buttons are present by code inspection. Manual keyboard testing was not performed.
+- **Screen reader:** Not tested with a screen reader; no announcements are claimed.
+- **Automated checks:** Frontend TypeScript/production build passed. Backend TypeScript build passed. The project has no lint or automated test scripts and no existing automated test files.
+
+### Manual drill checklist
+
+Complete this only against the local development Compose stack, never a production stack. Do not remove the database volume.
+
+- [ ] **Database disconnect:** Stop only the development `db` service. Confirm `/health` reports unavailable and the page keeps its header/filters while showing the error. Restore the service and confirm retry succeeds and existing listings remain.
+- [ ] **API outage/retry:** Stop only the development `api` service. Confirm the page shows an accessible error and a working Retry Connection button. Restore the API and confirm retry succeeds.
+- [ ] **Broken image:** Trigger the property image error locally in browser developer tools. Confirm the SVG message appears, alt text remains meaningful, and the card grid stays aligned. Reload to restore the normal image.
+- [ ] **BullMQ retry:** Not applicable until a real ingestion worker and queue are added.
+- [ ] **Keyboard:** Tab through navigation and filters; activate Find a home and Retry Connection; toggle a favorite using Enter and Space.
+- [ ] **Screen reader:** Check page headings, sponsor disclosure/new-tab notice, error/retry announcement, property image text, and favorite pressed state with an installed screen reader.
+
+These are unchecked because the corresponding manual drills were not executed.

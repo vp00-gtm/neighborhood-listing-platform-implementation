@@ -20,6 +20,7 @@ html { min-width: 360px; scroll-behavior: smooth; }
 body { margin: 0; min-width: 360px; }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #74856d; outline-offset: 3px; }
 
 .page-shell { max-width: 1600px; margin: 0 auto; overflow: hidden; background: var(--cream); }
 .site-header { height: 82px; padding: 0 7.1%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(37, 42, 37, .1); }
@@ -71,11 +72,13 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
 .live-dot { width: 5px; height: 5px; margin: 0 5px 1px 3px; background: #87997e; }
 .property-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .property-card { min-width: 0; }
-.property-image { position: relative; display: block; height: 245px; overflow: hidden; background: #e4e6df; }
-.property-image > img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
-.property-card:hover .property-image > img { transform: scale(1.035); }
+.property-image { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #e4e6df; }
+.property-image-link { position: absolute; inset: 0; display: block; overflow: hidden; }
+.property-image-link > img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.property-image-fallback { display: block; width: 100%; height: 100%; }
+.property-card:hover .property-image-link > img { transform: scale(1.035); }
 .property-badge { position: absolute; top: 13px; left: 13px; padding: 8px 10px; background: rgba(247, 247, 243, .95); color: #4c594a; font-size: 8px; letter-spacing: .8px; }
-.save-button { position: absolute; top: 10px; right: 12px; display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; color: #364337; background: #f7f7f3; font-size: 19px; }
+.save-button { position: absolute; top: 10px; right: 12px; display: grid; width: 34px; height: 34px; padding: 0; place-items: center; border: 0; border-radius: 50%; color: #364337; background: #f7f7f3; font-size: 19px; cursor: pointer; }
 .property-info { padding: 17px 1px 0; }
 .property-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .property-title-row h3 { overflow: hidden; margin: 0; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: -.4px; text-overflow: ellipsis; white-space: nowrap; }
@@ -91,6 +94,9 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
 .agent-contact > a span { margin-left: 5px; }
 .status-message { margin: 10px 0; padding: 28px; border: 1px solid var(--line); color: #747a72; font-size: 13px; text-align: center; }
 .error-message { color: #8b3838; background: #fff9f7; }
+.error-message p { margin: 0; }
+.retry-button { padding: 10px 14px; border: 1px solid #8b3838; color: #7e3030; background: #fff; font-size: 12px; cursor: pointer; }
+.retry-button:disabled { cursor: wait; opacity: .7; }
 .loading-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .loading-grid span { height: 300px; background: linear-gradient(100deg, #edeee9 30%, #f6f6f3 50%, #edeee9 70%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
@@ -114,7 +120,7 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
 .footer-brand { color: var(--ink); font-size: 19px; letter-spacing: -1px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-@media (min-width: 1500px) { .hero { min-height: 650px; } .hero-visual { height: 490px; } .property-image { height: 290px; } }
+@media (min-width: 1500px) { .hero { min-height: 650px; } .hero-visual { height: 490px; } }
 @media (max-width: 900px) {
   .site-header { padding: 0 5%; }
   .hero { min-height: 510px; grid-template-columns: 43% 57%; padding: 0 5%; }
@@ -123,7 +129,6 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
   .homes-section { padding: 80px 5% 60px; }
   .filter-bar { grid-template-columns: minmax(180px, 1fr) 155px 135px 125px; }
   .property-grid { gap: 15px; }
-  .property-image { height: 195px; }
   .sponsor-banner { grid-template-columns: 160px 1fr auto; gap: 18px; }
   .sponsor-copy { padding-left: 18px; }
   .site-footer { padding: 0 5%; }
@@ -155,7 +160,6 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
   .listing-meta { padding: 20px 0 14px; font-size: 9px; }
   .listing-meta > span:last-child { font-size: 7px; }
   .property-grid { grid-template-columns: 1fr; gap: 27px; }
-  .property-image { height: min(65vw, 330px); }
   .property-title-row h3 { font-size: 15px; }
   .property-price { font-size: 14px; }
   .property-address { font-size: 11px; }
