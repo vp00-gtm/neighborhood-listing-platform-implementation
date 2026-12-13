@@ -1,21 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import type { Property, PropertyType, Sponsor } from '../../shared/types';
+import type { Property, Sponsor } from '../../shared/types';
+import PropertyCard from './components/PropertyCard';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api';
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(price);
-
-const propertyTypeLabels: Record<PropertyType, string> = {
-  'single-family': 'House',
-  condo: 'Condo',
-  townhouse: 'Townhouse',
-};
 
 function App() {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -26,6 +14,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [sponsorError, setSponsorError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     fetch(`${apiBaseUrl}/sponsors`)
@@ -39,29 +28,42 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
     const params = new URLSearchParams();
     if (propertyType !== 'all') params.set('propertyType', propertyType);
     if (minPrice) params.set('minPrice', minPrice);
 
     setLoading(true);
-    setError('');
-    fetch(`${apiBaseUrl}/properties?${params.toString()}`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('We could not load homes right now. Please try again.');
-        return response.json() as Promise<Property[]>;
-      })
-      .then(setProperties)
-      .catch((fetchError: unknown) => {
-        if (fetchError instanceof Error && fetchError.name !== 'AbortError') {
-          setError(fetchError.message);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
+    const loadProperties = async () => {
+      try {
+        const response = await fetch(`${apiBaseUrl}/properties?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Property request failed');
 
-    return () => controller.abort();
-  }, [propertyType, minPrice]);
+        const responseData: unknown = await response.json();
+        if (!Array.isArray(responseData)) throw new Error('Property response was invalid');
+
+        if (active) {
+          setProperties(responseData);
+          setError('');
+        }
+      } catch (fetchError: unknown) {
+        if (active && !(fetchError instanceof Error && fetchError.name === 'AbortError')) {
+          setError('Homes are temporarily unavailable. Check your connection and try again.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadProperties();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [propertyType, minPrice, retryCount]);
 
   const filteredProperties = properties.filter((property) => {
     const location = `${property.title} ${property.address.city} ${property.address.state}`.toLowerCase();
@@ -122,7 +124,7 @@ function App() {
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search a place or neighborhood" />
             </label>
             <label className="select-field">
-              <span className="visually-hidden">Property type</span>
+              <span className="visually-hidden">Filter by property type</span>
               <select name="propertyType" defaultValue="all">
                 <option value="all">Any home type</option>
                 <option value="single-family">House</option>
@@ -131,7 +133,7 @@ function App() {
               </select>
             </label>
             <label className="select-field price-select">
-              <span className="visually-hidden">Minimum price</span>
+              <span className="visually-hidden">Filter by minimum price</span>
               <select name="minPrice" defaultValue="">
                 <option value="">Any price</option>
                 <option value="750000">$750k and up</option>
@@ -142,57 +144,62 @@ function App() {
             <button className="filter-button" type="submit">Find a home <span aria-hidden="true">↗</span></button>
           </form>
 
+          {sponsor && (
+            <aside className="sponsor-banner" aria-label="Sponsored content">
+              <div className="sponsor-brand">
+                <img src={sponsor.logoUrl} alt={sponsor.logoAlt} />
+                <span>SPONSORED</span>
+              </div>
+              <div className="sponsor-copy">
+                <span className="sponsor-name">{sponsor.businessName}</span>
+                <p>{sponsor.headline}</p>
+              </div>
+              <a
+                href={sponsor.targetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${sponsor.ctaText} for ${sponsor.businessName} (opens in a new tab)`}
+              >
+                {sponsor.ctaText} <span aria-hidden="true">↗</span>
+              </a>
+            </aside>
+          )}
+          {sponsorError && <p className="sponsor-error" role="status">{sponsorError}</p>}
+
           <div className="listing-meta">
             <span>{loading ? 'Finding your homes…' : `${filteredProperties.length} thoughtfully selected ${filteredProperties.length === 1 ? 'home' : 'homes'}`}</span>
             <span>LOS ANGELES &amp; BEYOND <span className="meta-dot">·</span> <span className="live-dot" /> LIVE LISTINGS</span>
           </div>
 
-          {error && <div className="status-message error-message" role="alert">{error}</div>}
-          {loading && <div className="loading-grid" aria-label="Loading listings"><span /><span /><span /></div>}
+          {error && (
+            <div className="status-message error-message" role="alert" aria-live="assertive" aria-atomic="true">
+              <p>{error}</p>
+              <button
+                className="retry-button"
+                type="button"
+                disabled={loading}
+                onClick={() => setRetryCount((count) => count + 1)}
+              >
+                Retry Connection
+              </button>
+            </div>
+          )}
+          {loading && (
+            <div className="loading-grid" role="status" aria-live="polite" aria-label="Loading listings">
+              <span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" />
+            </div>
+          )}
           {!loading && !error && filteredProperties.length === 0 && (
             <div className="status-message">No homes match those filters yet. Try another location or price range.</div>
           )}
           {!loading && !error && filteredProperties.length > 0 && (
             <div className="property-grid">
-              {filteredProperties.map((property, index) => (
-                <article className="property-card" key={property.id}>
-                  <a className="property-image" href={`mailto:hello@haven.example?subject=${encodeURIComponent(`I'm interested in ${property.title}`)}`}>
-                    <img src={property.imageUrl} alt={property.imageAlt} loading="lazy" />
-                    <span className="property-badge">{index === 0 ? 'HAVEN FAVORITE' : propertyTypeLabels[property.propertyType]}</span>
-                    <span className="save-button" aria-label="Save listing">♡</span>
-                  </a>
-                  <div className="property-info">
-                    <div className="property-title-row">
-                      <h3>{property.title}</h3>
-                      <span className="property-price">{formatPrice(property.price)}</span>
-                    </div>
-                    <p className="property-address">{property.address.street}, {property.address.city}, {property.address.state} {property.address.zipCode}</p>
-                    <div className="property-details">
-                      <span><strong>{property.bedrooms}</strong> beds</span>
-                      <span><strong>{property.bathrooms}</strong> baths</span>
-                      <span><strong>{property.squareFeet.toLocaleString()}</strong> sq ft</span>
-                    </div>
-                  </div>
-                </article>
+              {filteredProperties.map((property) => (
+                <PropertyCard property={property} key={property.id} />
               ))}
             </div>
           )}
         </section>
-
-        {sponsor && (
-          <aside className="sponsor-banner" aria-label="Featured partner">
-            <div className="sponsor-brand">
-              <img src={sponsor.logoUrl} alt={sponsor.logoAlt} />
-              <span>IN GOOD COMPANY</span>
-            </div>
-            <div className="sponsor-copy">
-              <span className="sponsor-name">{sponsor.businessName}</span>
-              <p>{sponsor.headline}</p>
-            </div>
-            <a href={sponsor.targetUrl} target="_blank" rel="noreferrer">{sponsor.ctaText} <span aria-hidden="true">↗</span></a>
-          </aside>
-        )}
-        {sponsorError && <p className="sponsor-error" role="status">{sponsorError}</p>}
 
         <section className="closing-note" id="about">
           <span className="closing-mark" aria-hidden="true">h</span>
