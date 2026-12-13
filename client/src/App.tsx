@@ -142,6 +142,21 @@ function App() {
             <button className="filter-button" type="submit">Find a home <span aria-hidden="true">↗</span></button>
           </form>
 
+          {sponsor && (
+            <aside className="sponsor-banner" aria-label="Featured partner">
+              <div className="sponsor-brand">
+                <img src={sponsor.logoUrl} alt={sponsor.logoAlt} />
+                <span>IN GOOD COMPANY</span>
+              </div>
+              <div className="sponsor-copy">
+                <span className="sponsor-name">{sponsor.businessName}</span>
+                <p>{sponsor.headline}</p>
+              </div>
+              <a href={sponsor.targetUrl} target="_blank" rel="noreferrer">{sponsor.ctaText} <span aria-hidden="true">↗</span></a>
+            </aside>
+          )}
+          {sponsorError && <p className="sponsor-error" role="status">{sponsorError}</p>}
+
           <div className="listing-meta">
             <span>{loading ? 'Finding your homes…' : `${filteredProperties.length} thoughtfully selected ${filteredProperties.length === 1 ? 'home' : 'homes'}`}</span>
             <span>LOS ANGELES &amp; BEYOND <span className="meta-dot">·</span> <span className="live-dot" /> LIVE LISTINGS</span>
@@ -154,11 +169,11 @@ function App() {
           )}
           {!loading && !error && filteredProperties.length > 0 && (
             <div className="property-grid">
-              {filteredProperties.map((property, index) => (
+              {filteredProperties.map((property) => (
                 <article className="property-card" key={property.id}>
-                  <a className="property-image" href={`mailto:hello@haven.example?subject=${encodeURIComponent(`I'm interested in ${property.title}`)}`}>
+                  <a className="property-image" href={`mailto:${property.agent.email}?subject=${encodeURIComponent(`I'm interested in ${property.title}`)}`}>
                     <img src={property.imageUrl} alt={property.imageAlt} loading="lazy" />
-                    <span className="property-badge">{index === 0 ? 'HAVEN FAVORITE' : propertyTypeLabels[property.propertyType]}</span>
+                    <span className="property-badge">{property.isFeatured ? 'FEATURED' : propertyTypeLabels[property.propertyType]}</span>
                     <span className="save-button" aria-label="Save listing">♡</span>
                   </a>
                   <div className="property-info">
@@ -172,27 +187,21 @@ function App() {
                       <span><strong>{property.bathrooms}</strong> baths</span>
                       <span><strong>{property.squareFeet.toLocaleString()}</strong> sq ft</span>
                     </div>
+                    <div className="agent-contact">
+                      <div>
+                        <strong>{property.agent.name}</strong>
+                        <span>{property.agent.brokerage}</span>
+                      </div>
+                      <a href={`mailto:${property.agent.email}?subject=${encodeURIComponent(`Tour request: ${property.title}`)}`}>
+                        Schedule tour <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
           )}
         </section>
-
-        {sponsor && (
-          <aside className="sponsor-banner" aria-label="Featured partner">
-            <div className="sponsor-brand">
-              <img src={sponsor.logoUrl} alt={sponsor.logoAlt} />
-              <span>IN GOOD COMPANY</span>
-            </div>
-            <div className="sponsor-copy">
-              <span className="sponsor-name">{sponsor.businessName}</span>
-              <p>{sponsor.headline}</p>
-            </div>
-            <a href={sponsor.targetUrl} target="_blank" rel="noreferrer">{sponsor.ctaText} <span aria-hidden="true">↗</span></a>
-          </aside>
-        )}
-        {sponsorError && <p className="sponsor-error" role="status">{sponsorError}</p>}
 
         <section className="closing-note" id="about">
           <span className="closing-mark" aria-hidden="true">h</span>

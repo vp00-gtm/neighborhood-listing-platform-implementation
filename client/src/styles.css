@@ -83,13 +83,19 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
 .property-address { margin: 7px 0 14px; color: #858a82; font-size: 10px; }
 .property-details { display: flex; gap: 19px; padding-top: 12px; border-top: 1px solid #e2e3dd; color: #80867e; font-size: 10px; }
 .property-details strong { color: #444c43; font-weight: 600; }
+.agent-contact { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 13px; border-top: 1px solid #e2e3dd; }
+.agent-contact > div { display: grid; gap: 4px; }
+.agent-contact strong { color: #444c43; font-size: 10px; font-weight: 600; }
+.agent-contact > div span { color: #858a82; font-size: 9px; }
+.agent-contact > a { flex: 0 0 auto; padding: 9px 11px; border: 1px solid #c8cec2; color: #465847; font-size: 9px; }
+.agent-contact > a span { margin-left: 5px; }
 .status-message { margin: 10px 0; padding: 28px; border: 1px solid var(--line); color: #747a72; font-size: 13px; text-align: center; }
 .error-message { color: #8b3838; background: #fff9f7; }
 .loading-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .loading-grid span { height: 300px; background: linear-gradient(100deg, #edeee9 30%, #f6f6f3 50%, #edeee9 70%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
-.sponsor-banner { min-height: 121px; margin: 0 7.1% 105px; padding: 20px 30px; display: grid; grid-template-columns: 190px 1fr auto; align-items: center; gap: 30px; background: #eeefe9; }
+.sponsor-banner { min-height: 104px; margin: 20px 0 0; padding: 18px 24px; display: grid; grid-template-columns: 190px 1fr auto; align-items: center; gap: 30px; background: #eeefe9; }
 .sponsor-brand { display: flex; align-items: center; gap: 13px; }
 .sponsor-brand img { width: 39px; height: 39px; border-radius: 50%; object-fit: cover; }
 .sponsor-brand span { color: #81877d; font-size: 8px; letter-spacing: 1px; }
@@ -98,7 +104,7 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
 .sponsor-copy p { margin: 6px 0 0; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: -.3px; }
 .sponsor-banner > a { padding: 13px 15px; border: 1px solid #c8cec2; color: #465847; font-size: 10px; }
 .sponsor-banner > a span { margin-left: 9px; }
-.sponsor-error { margin: -82px 7.1% 70px; color: #777d75; font-size: 11px; }
+.sponsor-error { margin: 8px 0 0; color: #777d75; font-size: 11px; }
 .closing-note { position: relative; padding: 77px 7.1% 81px; border-top: 1px solid #e1e2dc; text-align: center; }
 .closing-mark { display: inline-grid; width: 35px; height: 35px; margin-bottom: 20px; place-items: center; border-radius: 50%; color: #f7f7f3; background: var(--green); font-family: Georgia, serif; font-size: 22px; font-style: italic; }
 .closing-note p { font-size: clamp(25px, 3.2vw, 39px); line-height: 1.4; letter-spacing: -1.5px; }
@@ -118,7 +124,7 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
   .filter-bar { grid-template-columns: minmax(180px, 1fr) 155px 135px 125px; }
   .property-grid { gap: 15px; }
   .property-image { height: 195px; }
-  .sponsor-banner { margin-right: 5%; margin-left: 5%; grid-template-columns: 160px 1fr auto; gap: 18px; }
+  .sponsor-banner { grid-template-columns: 160px 1fr auto; gap: 18px; }
   .sponsor-copy { padding-left: 18px; }
   .site-footer { padding: 0 5%; }
 }
@@ -156,8 +162,8 @@ h2 { font-size: clamp(33px, 4vw, 48px); letter-spacing: -2px; }
   .property-details { font-size: 11px; }
   .loading-grid { grid-template-columns: 1fr; }
   .loading-grid span { height: 230px; }
-  .sponsor-banner { margin: 0 6% 66px; padding: 19px; grid-template-columns: 1fr auto; gap: 14px; }
-  .sponsor-error { margin: -48px 6% 48px; }
+  .sponsor-banner { margin-top: 15px; padding: 19px; grid-template-columns: 1fr auto; gap: 14px; }
+  .sponsor-error { margin-top: 7px; }
   .sponsor-brand { grid-column: 1 / -1; }
   .sponsor-brand img { width: 32px; height: 32px; }
   .sponsor-copy { padding-left: 0; border-left: 0; }
